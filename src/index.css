@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+  }
+
+  html[data-font-size="sm"] {
+    font-size: 15px;
+  }
+
+  html[data-font-size="md"] {
+    font-size: 17px;
+  }
+
+  html[data-font-size="lg"] {
+    font-size: 20px;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.hero-court-banner {
+  background-color: #065f46;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(135deg, #047857 0%, #0f766e 50%, #064e3b 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
