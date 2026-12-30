@@ -243,89 +243,159 @@ export default function App() {
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || state.isAdmin);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer"
-              aria-label="切換選單"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <div
-              onClick={() => handleNavigate('dashboard')}
-              className="flex cursor-pointer items-center gap-2.5"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                <Feather className="h-5 w-5" />
+        <div className="mx-auto max-w-7xl px-3 sm:px-6">
+          {/* Primary Row */}
+          <div className="flex h-14 items-center justify-between gap-2 md:h-16">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="shrink-0 rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer"
+                aria-label="切換選單"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+              <div
+                onClick={() => handleNavigate('dashboard')}
+                className="flex min-w-0 cursor-pointer items-center gap-2"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs sm:h-9 sm:w-9">
+                  <Feather className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <h1 className="truncate whitespace-nowrap text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                  {state.settings.clubName}
+                </h1>
               </div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">
-                {state.settings.clubName}
-              </h1>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {/* Font Size Switcher (小 / 中 / 大) */}
+              <div
+                className="inline-flex shrink-0 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5"
+                title="調整字體大小"
+              >
+                <span className="hidden px-2 text-xs font-medium text-slate-500 sm:inline">
+                  字體
+                </span>
+                {(
+                  [
+                    { key: 'sm', label: '小' },
+                    { key: 'md', label: '中' },
+                    { key: 'lg', label: '大' },
+                  ] as { key: FontSizeOption; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setFontSize(opt.key)}
+                    className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition cursor-pointer ${
+                      fontSize === opt.key
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Desktop Auth Controls */}
+              <div className="hidden items-center gap-2 md:flex">
+                {state.isAdmin ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                      <Unlock className="h-3.5 w-3.5" />
+                      管理者已登入
+                    </span>
+                    <button
+                      onClick={handleLogout}
+                      className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      登出
+                    </button>
+                  </>
+                ) : state.currentMember ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
+                      <User className="h-3.5 w-3.5" />
+                      {state.currentMember.name}
+                    </span>
+                    <button
+                      onClick={() => setShowMemberPwModal(true)}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" />
+                      改密碼
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      登出
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => openAuthModal('member_register')}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                    >
+                      <UserPlus className="h-3.5 w-3.5" />
+                      註冊
+                    </button>
+                    <button
+                      onClick={() => openAuthModal('member_login')}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 cursor-pointer"
+                    >
+                      <LogIn className="h-3.5 w-3.5" />
+                      團員登入
+                    </button>
+                    <button
+                      onClick={() => openAuthModal('admin_login')}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 cursor-pointer"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      管理者登入
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Font Size Switcher (小 / 中 / 大) */}
-            <div
-              className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5"
-              title="調整字體大小"
-            >
-              <span className="hidden px-2 text-xs font-medium text-slate-500 sm:inline">字體</span>
-              {(
-                [
-                  { key: 'sm', label: '小' },
-                  { key: 'md', label: '中' },
-                  { key: 'lg', label: '大' },
-                ] as { key: FontSizeOption; label: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setFontSize(opt.key)}
-                  className={`rounded-lg px-2 py-1 text-xs font-bold transition cursor-pointer ${
-                    fontSize === opt.key
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
+          {/* Mobile Second Row: Auth Buttons (never overflows or wraps vertically) */}
+          <div className="flex items-center gap-2 border-t border-slate-100 py-2 md:hidden">
             {state.isAdmin ? (
               <>
-                <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 sm:inline-flex">
+                <span className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
                   <Unlock className="h-3.5 w-3.5" />
                   管理者已登入
                 </span>
                 <button
                   onClick={handleLogout}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
                   登出
                 </button>
               </>
             ) : state.currentMember ? (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
-                  <User className="h-3.5 w-3.5" />
-                  {state.currentMember.name}
+                <span className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800">
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{state.currentMember.name}</span>
                 </span>
                 <button
                   onClick={() => setShowMemberPwModal(true)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
                 >
                   <KeyRound className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">改密碼</span>
+                  改密碼
                 </button>
                 <button
                   onClick={handleLogout}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
                 >
                   登出
                 </button>
@@ -334,25 +404,24 @@ export default function App() {
               <>
                 <button
                   onClick={() => openAuthModal('member_register')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 cursor-pointer"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
+                  <UserPlus className="h-3.5 w-3.5 shrink-0" />
                   註冊
                 </button>
                 <button
                   onClick={() => openAuthModal('member_login')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs cursor-pointer"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
+                  <LogIn className="h-3.5 w-3.5 shrink-0" />
                   團員登入
                 </button>
                 <button
                   onClick={() => openAuthModal('admin_login')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs cursor-pointer"
                 >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">管理者登入</span>
-                  <span className="sm:hidden">管理</span>
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  管理者
                 </button>
               </>
             )}
@@ -361,7 +430,7 @@ export default function App() {
       </header>
 
       {/* Main Layout */}
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-7xl gap-6 px-3 pt-4 pb-24 sm:px-6 sm:py-6 lg:pb-8">
         {/* Desktop Sidebar */}
         <aside className="hidden w-56 shrink-0 lg:block">
           <nav className="sticky top-22 space-y-1">
@@ -428,7 +497,7 @@ export default function App() {
         )}
 
         {/* Active View Content */}
-        <main className="min-w-0 flex-1">
+        <main className="min-w-0 flex-1 overflow-x-hidden">
           {activeTab === 'dashboard' && (
             <DashboardView
               state={state}
@@ -758,9 +827,39 @@ export default function App() {
         </div>
       )}
 
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-sm lg:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5">
+          {[
+            { key: 'dashboard' as TabKey, label: '總覽', icon: LayoutDashboard },
+            { key: 'wednesday' as TabKey, label: '報名表', icon: CalendarCheck },
+            { key: 'leaves' as TabKey, label: '請假', icon: CalendarOff },
+            { key: 'members' as TabKey, label: '團員', icon: Users },
+            ...(state.isAdmin
+              ? [{ key: 'finance' as TabKey, label: '公費', icon: Wallet }]
+              : [{ key: 'shuttles' as TabKey, label: '庫存', icon: Feather }]),
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                onClick={() => handleNavigate(item.key)}
+                className={`flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  active ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
+                <span className="mt-0.5 whitespace-nowrap">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed right-4 bottom-4 z-50 max-w-sm">
+        <div className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-sm sm:inset-x-auto sm:right-4 sm:bottom-4">
           <div
             className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
               toast.type === 'error' ? 'bg-rose-600' : 'bg-slate-900'

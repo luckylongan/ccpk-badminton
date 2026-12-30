@@ -101,11 +101,11 @@ export const DashboardView: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <div className="hero-court-banner relative overflow-hidden rounded-2xl p-6 text-white shadow-lg">
+      <div className="hero-court-banner relative overflow-hidden rounded-2xl p-4 text-white shadow-lg sm:p-6">
         <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-emerald-950/35 px-3 py-1 text-xs font-semibold text-white">
-              <Calendar className="h-3.5 w-3.5" />
+          <div className="min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/25 bg-emerald-950/35 px-3 py-1 text-xs font-semibold text-white">
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
               <span>每週三固定羽球</span>
               <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold text-white">
                 本週 {upcomingCourtCount} 面場地
@@ -114,27 +114,30 @@ export const DashboardView: React.FC<Props> = ({
             <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {settings.clubName}
             </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-medium text-emerald-50">
+            <div className="mt-2 flex flex-col gap-1.5 text-sm font-medium text-emerald-50 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-4 w-4 shrink-0" />
-                {settings.playTime}
+                <span>{settings.playTime}</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex flex-wrap items-center gap-1.5">
                 <MapPin className="h-4 w-4 shrink-0" />
                 {editingLocation ? (
-                  <form onSubmit={handleSaveLocation} className="inline-flex items-center gap-1.5">
+                  <form
+                    onSubmit={handleSaveLocation}
+                    className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto"
+                  >
                     <input
                       type="text"
                       autoFocus
                       value={locationDraft}
                       onChange={(e) => setLocationDraft(e.target.value)}
                       placeholder="輸入打球地點"
-                      className="rounded-lg border border-white/40 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-300"
+                      className="min-w-0 flex-1 rounded-lg border border-white/40 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-300 sm:w-52 sm:flex-none"
                     />
                     <button
                       type="submit"
                       disabled={savingLocation}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 cursor-pointer"
                     >
                       <Check className="h-3.5 w-3.5" />
                       儲存
@@ -152,14 +155,14 @@ export const DashboardView: React.FC<Props> = ({
                   </form>
                 ) : (
                   <>
-                    <span>{settings.location}</span>
+                    <span className="break-words">{settings.location}</span>
                     <button
                       type="button"
                       onClick={() => {
                         setLocationDraft(settings.location);
                         setEditingLocation(true);
                       }}
-                      className="ml-1 inline-flex items-center gap-1 rounded-md border border-white/30 bg-emerald-950/35 px-2 py-0.5 text-xs font-semibold text-white transition hover:bg-emerald-950/55 cursor-pointer"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-white/30 bg-emerald-950/35 px-2 py-0.5 text-xs font-semibold text-white transition hover:bg-emerald-950/55 cursor-pointer"
                     >
                       <Edit3 className="h-3 w-3" />
                       更新地點
@@ -170,17 +173,17 @@ export const DashboardView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
               onClick={() => onNavigate('wednesday', nearestWednesday)}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-900 shadow-sm transition hover:bg-emerald-50 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-900 shadow-sm transition hover:bg-emerald-50 sm:w-auto cursor-pointer"
             >
-              前往本週三 ({nearestWednesday}) 報名
-              <ArrowRight className="h-4 w-4" />
+              <span>前往本週三 ({nearestWednesday}) 報名</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
             <button
               onClick={() => onNavigate('leaves')}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/45 bg-emerald-950/35 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-950/55 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-emerald-950/35 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-950/55 sm:w-auto cursor-pointer"
             >
               自行請假 / 查展延
             </button>

@@ -355,7 +355,7 @@ export const WednesdayView: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Date Navigation Bar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-xl font-bold text-slate-900">每週三打球人名註冊</h2>
           <p className="text-sm text-slate-500">
@@ -366,27 +366,27 @@ export const WednesdayView: React.FC<Props> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => onSelectDate(addDaysToDateStr(selectedDate, -7))}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:flex-none sm:text-sm cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
             上週三
           </button>
 
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5">
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => e.target.value && onSelectDate(e.target.value)}
-              className="bg-transparent text-sm font-bold text-emerald-900 outline-none"
+              className="bg-transparent text-xs font-bold text-emerald-900 outline-none sm:text-sm"
             />
-            <span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-xs font-semibold text-white">
+            <span className="whitespace-nowrap rounded-md bg-emerald-600 px-1.5 py-0.5 text-xs font-semibold text-white">
               {getWeekdayLabel(selectedDate)}
             </span>
           </div>
 
           <button
             onClick={() => onSelectDate(addDaysToDateStr(selectedDate, 7))}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:flex-none sm:text-sm cursor-pointer"
           >
             下週三
             <ChevronRight className="h-4 w-4" />
@@ -394,7 +394,7 @@ export const WednesdayView: React.FC<Props> = ({
 
           <button
             onClick={() => onSelectDate(state.nearestWednesday)}
-            className="rounded-xl border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+            className="w-full whitespace-nowrap rounded-xl border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 sm:w-auto cursor-pointer"
           >
             回到本週三
           </button>
@@ -516,30 +516,30 @@ export const WednesdayView: React.FC<Props> = ({
               </div>
 
               {isAdmin && (
-                <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                <div className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => handleQuickCourtCount(1)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                       currentSession.courtCount === 1
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    1 面場地 ({formatMoney(currentSession.courtHourlyRate * currentSession.courtHours)})
+                    1 面 ({formatMoney(currentSession.courtHourlyRate * currentSession.courtHours)})
                   </button>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => handleQuickCourtCount(2)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                       currentSession.courtCount === 2
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    2 面場地 ({formatMoney(2 * currentSession.courtHourlyRate * currentSession.courtHours)})
+                    2 面 ({formatMoney(2 * currentSession.courtHourlyRate * currentSession.courtHours)})
                   </button>
                 </div>
               )}

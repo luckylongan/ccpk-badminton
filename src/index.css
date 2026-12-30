@@ -10,24 +10,54 @@
 }
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Mobile-friendly root font scaling */
   html {
-    font-size: 17px;
+    font-size: 15.5px;
   }
 
   html[data-font-size="sm"] {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   html[data-font-size="md"] {
-    font-size: 17px;
+    font-size: 15.5px;
   }
 
   html[data-font-size="lg"] {
-    font-size: 20px;
+    font-size: 18px;
+  }
+
+  /* Tablet / Desktop root font scaling */
+  @media (min-width: 640px) {
+    html {
+      font-size: 17px;
+    }
+
+    html[data-font-size="sm"] {
+      font-size: 15px;
+    }
+
+    html[data-font-size="md"] {
+      font-size: 17px;
+    }
+
+    html[data-font-size="lg"] {
+      font-size: 20px;
+    }
   }
 
   body {
     font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  table th {
+    white-space: nowrap;
   }
 }
 
