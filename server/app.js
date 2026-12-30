@@ -499,7 +499,7 @@ app.get(
   })
 );
 
-// --- PUBLIC / USER LOCATION UPDATES ---
+// --- PUBLIC / USER LOCATION & PLAY TIME UPDATES ---
 app.put(
   '/api/location',
   asyncHandler(async (req, res) => {
@@ -510,6 +510,21 @@ app.put(
       return res.status(400).json({ error: '請輸入打球地點' });
     }
     db.settings.location = location;
+    await saveDB(db);
+    res.json(buildStatePayload(db, auth));
+  })
+);
+
+app.put(
+  '/api/play-time',
+  asyncHandler(async (req, res) => {
+    const db = await loadDB();
+    const auth = getAuthContext(req, db);
+    const playTime = String(req.body?.playTime || '').trim();
+    if (!playTime) {
+      return res.status(400).json({ error: '請輸入打球時間' });
+    }
+    db.settings.playTime = playTime;
     await saveDB(db);
     res.json(buildStatePayload(db, auth));
   })

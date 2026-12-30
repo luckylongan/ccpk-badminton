@@ -52,6 +52,32 @@ export const DashboardView: React.FC<Props> = ({
   const [locationDraft, setLocationDraft] = useState(settings.location);
   const [savingLocation, setSavingLocation] = useState(false);
 
+  const [editingPlayTime, setEditingPlayTime] = useState(false);
+  const [playTimeDraft, setPlayTimeDraft] = useState(settings.playTime);
+  const [savingPlayTime, setSavingPlayTime] = useState(false);
+
+  const handleSavePlayTime = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!playTimeDraft.trim()) {
+      notify('請輸入打球時間', 'error');
+      return;
+    }
+    setSavingPlayTime(true);
+    try {
+      const next = await apiRequest<AppState>('/api/play-time', {
+        method: 'PUT',
+        body: { playTime: playTimeDraft.trim() },
+      });
+      onStateChange(next);
+      setEditingPlayTime(false);
+      notify(`已更新打球時間為「${playTimeDraft.trim()}」`);
+    } catch (err: unknown) {
+      notify(err instanceof Error ? err.message : '更新時間失敗', 'error');
+    } finally {
+      setSavingPlayTime(false);
+    }
+  };
+
   const handleSaveLocation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!locationDraft.trim()) {
@@ -115,9 +141,56 @@ export const DashboardView: React.FC<Props> = ({
               {settings.clubName}
             </h2>
             <div className="mt-2 flex flex-col gap-1.5 text-sm font-medium text-emerald-50 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex flex-wrap items-center gap-1.5">
                 <Clock className="h-4 w-4 shrink-0" />
-                <span>{settings.playTime}</span>
+                {editingPlayTime ? (
+                  <form
+                    onSubmit={handleSavePlayTime}
+                    className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto"
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      value={playTimeDraft}
+                      onChange={(e) => setPlayTimeDraft(e.target.value)}
+                      placeholder="例：每週三 19:00 - 21:00"
+                      className="min-w-0 flex-1 rounded-lg border border-white/40 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-300 sm:w-52 sm:flex-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingPlayTime}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 cursor-pointer"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      儲存
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPlayTime(false);
+                        setPlayTimeDraft(settings.playTime);
+                      }}
+                      className="rounded-lg border border-white/30 bg-emerald-950/40 p-1 text-white hover:bg-emerald-950/60 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="break-words">{settings.playTime}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlayTimeDraft(settings.playTime);
+                        setEditingPlayTime(true);
+                      }}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-white/30 bg-emerald-950/35 px-2 py-0.5 text-xs font-semibold text-white transition hover:bg-emerald-950/55 cursor-pointer"
+                    >
+                      <Edit3 className="h-3 w-3" />
+                      更新時間
+                    </button>
+                  </>
+                )}
               </span>
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <MapPin className="h-4 w-4 shrink-0" />
