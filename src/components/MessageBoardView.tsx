@@ -9,6 +9,7 @@ import {
   Reply,
   ShieldCheck,
   Power,
+  LogIn,
 } from 'lucide-react';
 import { AppState, BoardMessage } from '../types';
 import { apiRequest } from '../api';
@@ -17,6 +18,7 @@ interface Props {
   state: AppState;
   onStateChange: (next: AppState) => void;
   notify: (msg: string, type?: 'success' | 'error') => void;
+  onOpenMemberLogin: () => void;
 }
 
 function formatTimestamp(iso: string): string {
@@ -33,9 +35,15 @@ function formatTimestamp(iso: string): string {
   }
 }
 
-export const MessageBoardView: React.FC<Props> = ({ state, onStateChange, notify }) => {
+export const MessageBoardView: React.FC<Props> = ({
+  state,
+  onStateChange,
+  notify,
+  onOpenMemberLogin,
+}) => {
   const { messages = [], settings, isAdmin, currentMember } = state;
   const boardEnabled = settings.messageBoardEnabled !== false;
+  const isLoggedIn = Boolean(isAdmin || currentMember);
 
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [authorName, setAuthorName] = useState(
@@ -59,6 +67,12 @@ export const MessageBoardView: React.FC<Props> = ({ state, onStateChange, notify
       setAuthorName(currentMember.name);
     }
   }, [isAdmin, currentMember, authorName]);
+
+  useEffect(() => {
+    if (!isLoggedIn && adminOnly) {
+      setAdminOnly(false);
+    }
+  }, [isLoggedIn, adminOnly]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -295,26 +309,54 @@ export const MessageBoardView: React.FC<Props> = ({ state, onStateChange, notify
           )}
         </div>
 
-        {/* 2. 誰可以看到這則留言（勾選方式，位於留言身分與留言內容中間） */}
-        <label
-          className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition ${
-            adminOnly
-              ? 'border-amber-400 bg-amber-50 text-amber-950'
-              : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
-          }`}
-        >
-          <input
-            type="checkbox"
-            checked={adminOnly}
-            onChange={(e) => setAdminOnly(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-          />
-          <Lock
-            className={`h-4 w-4 shrink-0 ${adminOnly ? 'text-amber-600' : 'text-slate-400'}`}
-          />
-          <span className="font-semibold">只讓管理員看得到</span>
-          <span className="text-xs text-slate-500">（未勾選則公開給所有球友）</span>
-        </label>
+        {/* 2. 誰可以看到這則留言（勾選方式，位於留言身分與留言內容中間；需登入才能勾選） */}
+        {isLoggedIn ? (
+          <label
+            className={`flex cursor-pointer flex-wrap items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+              adminOnly
+                ? 'border-amber-400 bg-amber-50 text-amber-950'
+                : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={adminOnly}
+              onChange={(e) => setAdminOnly(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+            />
+            <Lock
+              className={`h-4 w-4 shrink-0 ${adminOnly ? 'text-amber-600' : 'text-slate-400'}`}
+            />
+            <span className="font-semibold">只讓管理員看得到</span>
+            <span className="text-xs text-slate-500">
+              （僅您本人與管理員可見，方便日後查看管理員回覆）
+            </span>
+          </label>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                disabled
+                checked={false}
+                className="h-4 w-4 cursor-not-allowed rounded border-slate-300 opacity-50"
+              />
+              <Lock className="h-4 w-4 shrink-0 text-slate-400" />
+              <span>
+                <strong className="text-slate-700">只讓管理員看得到</strong>
+                （需先登入團員帳號才能使用，以便您日後查看留言與回覆）
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenMemberLogin}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              團員登入
+            </button>
+          </div>
+        )}
 
         {/* 3. 留言內容 */}
         <div>

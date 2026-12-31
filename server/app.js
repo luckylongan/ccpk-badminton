@@ -301,13 +301,20 @@ function buildStatePayload(db, authCtx) {
     }));
 
   const allMessages = Array.isArray(db.messages) ? db.messages : [];
-  const visibleMessages = isAdmin
-    ? allMessages
-    : allMessages.filter(
-      (msg) =>
-        !msg.adminOnly ||
-        Boolean(currentMember && msg.memberId && msg.memberId === currentMember.id)
-    );
+  const visibleMessages = (
+    isAdmin
+      ? allMessages
+      : allMessages.filter(
+        (msg) =>
+          !msg.adminOnly ||
+          Boolean(currentMember && msg.memberId && msg.memberId === currentMember.id)
+      )
+  ).map((msg) => {
+    if (msg.isAnonymous && !(currentMember && msg.memberId === currentMember.id)) {
+      return { ...msg, memberId: null };
+    }
+    return msg;
+  });
 
   return {
     isAdmin,
@@ -597,6 +604,12 @@ app.post(
       return res.status(403).json({ error: '留言板目前已關閉，暫時無法留言' });
     }
     const { content, isAnonymous = false, authorName = '', adminOnly = false } = req.body || {};
+    const isPrivateToAdmin = Boolean(adminOnly);
+    if (isPrivateToAdmin && !auth.isAdmin && !auth.currentMember) {
+      return res
+        .status(401)
+        .json({ error: '「只讓管理員看得到」的留言需先登入團員帳號，這樣您才能回來查看管理員回覆' });
+    }
     const trimmedContent = String(content || '').trim();
     if (!trimmedContent) {
       return res.status(400).json({ error: '請輸入留言內容' });
@@ -625,9 +638,10 @@ app.post(
       id: createId('msg'),
       authorName: resolvedAuthor,
       isAnonymous: anon,
-      adminOnly: Boolean(adminOnly),
+      adminOnly: isPrivateToAdmin,
       content: trimmedContent,
-      memberId: !anon && auth.currentMember ? auth.currentMember.id : null,
+      // Always store memberId when logged in so the author can still view their own admin-only message & replies (even if anonymous)
+      memberId: auth.currentMember ? auth.currentMember.id : null,
       adminReply: '',
       repliedAt: null,
       createdAt: new Date().toISOString(),

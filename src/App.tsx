@@ -34,14 +34,14 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
 }[] = [
-  { key: 'wednesday', label: '報名表', icon: CalendarCheck },
-  { key: 'dashboard', label: '總覽', icon: LayoutDashboard },
-  { key: 'shuttles', label: '羽球庫存', icon: ShuttlecockIcon },
-  { key: 'messages', label: '留言板', icon: MessageSquare },
-  { key: 'members', label: '團員名單', icon: Users },
-  { key: 'finance', label: '場地費與公費', icon: Wallet, adminOnly: true },
-  { key: 'settings', label: '後台設定', icon: Settings, adminOnly: true },
-];
+    { key: 'wednesday', label: '報名表', icon: CalendarCheck },
+    { key: 'dashboard', label: '總覽', icon: LayoutDashboard },
+    { key: 'shuttles', label: '羽球庫存', icon: ShuttlecockIcon },
+    { key: 'messages', label: '留言板', icon: MessageSquare },
+    { key: 'members', label: '團員名單', icon: Users },
+    { key: 'finance', label: '場地費與公費', icon: Wallet, adminOnly: true },
+    { key: 'settings', label: '後台設定', icon: Settings, adminOnly: true },
+  ];
 
 type AuthModalMode = 'member_login' | 'member_register' | 'admin_login' | null;
 type FontSizeOption = 'sm' | 'md' | 'lg';
@@ -298,11 +298,10 @@ export default function App() {
                     key={opt.key}
                     type="button"
                     onClick={() => setFontSize(opt.key)}
-                    className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition cursor-pointer ${
-                      fontSize === opt.key
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition cursor-pointer ${fontSize === opt.key
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -449,19 +448,17 @@ export default function App() {
                 <button
                   key={item.key}
                   onClick={() => handleNavigate(item.key)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition cursor-pointer ${
-                    active
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                  }`}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition cursor-pointer ${active
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                    }`}
                 >
                   <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                   {item.key === 'messages' && !messageBoardEnabled && state.isAdmin && (
                     <span
-                      className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                        active ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700'
-                      }`}
+                      className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700'
+                        }`}
                     >
                       已關閉
                     </span>
@@ -497,11 +494,10 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => handleNavigate(item.key)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
-                        active
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${active
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                        }`}
                     >
                       <Icon className="h-4 w-4" />
                       <span>{item.label}</span>
@@ -540,7 +536,12 @@ export default function App() {
             <ShuttlesView state={state} onStateChange={setState} notify={notify} />
           )}
           {activeTab === 'messages' && (
-            <MessageBoardView state={state} onStateChange={setState} notify={notify} />
+            <MessageBoardView
+              state={state}
+              onStateChange={setState}
+              notify={notify}
+              onOpenMemberLogin={() => openAuthModal('member_login')}
+            />
           )}
           {activeTab === 'members' && (
             <MembersFeesView state={state} onStateChange={setState} notify={notify} />
@@ -602,22 +603,20 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => openAuthModal('member_login')}
-                  className={`rounded-lg py-1.5 transition cursor-pointer ${
-                    authModal === 'member_login'
-                      ? 'bg-white text-emerald-700 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
+                  className={`rounded-lg py-1.5 transition cursor-pointer ${authModal === 'member_login'
+                    ? 'bg-white text-emerald-700 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                    }`}
                 >
                   團員登入
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal('member_register')}
-                  className={`rounded-lg py-1.5 transition cursor-pointer ${
-                    authModal === 'member_register'
-                      ? 'bg-white text-emerald-700 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
+                  className={`rounded-lg py-1.5 transition cursor-pointer ${authModal === 'member_register'
+                    ? 'bg-white text-emerald-700 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                    }`}
                 >
                   新球友註冊
                 </button>
@@ -681,11 +680,10 @@ export default function App() {
                         key={opt.key}
                         type="button"
                         onClick={() => setAuthPlanType(opt.key)}
-                        className={`rounded-xl border p-2.5 text-center transition cursor-pointer ${
-                          authPlanType === opt.key
-                            ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                        }`}
+                        className={`rounded-xl border p-2.5 text-center transition cursor-pointer ${authPlanType === opt.key
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          }`}
                       >
                         <div className="text-sm font-bold">{opt.title}</div>
                         <div className="mt-0.5 text-[11px] opacity-80">{opt.sub}</div>
@@ -744,11 +742,10 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className={`rounded-xl px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer ${
-                    authModal === 'admin_login'
-                      ? 'bg-slate-900 hover:bg-slate-800'
-                      : 'bg-emerald-600 hover:bg-emerald-700'
-                  }`}
+                  className={`rounded-xl px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer ${authModal === 'admin_login'
+                    ? 'bg-slate-900 hover:bg-slate-800'
+                    : 'bg-emerald-600 hover:bg-emerald-700'
+                    }`}
                 >
                   {authSubmitting
                     ? '處理中...'
@@ -853,9 +850,8 @@ export default function App() {
           ];
           return (
             <div
-              className={`mx-auto grid max-w-lg gap-0.5 ${
-                mobileItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
-              }`}
+              className={`mx-auto grid max-w-lg gap-0.5 ${mobileItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+                }`}
             >
               {mobileItems.map((item) => {
                 const Icon = item.icon;
@@ -864,11 +860,10 @@ export default function App() {
                   <button
                     key={item.key}
                     onClick={() => handleNavigate(item.key)}
-                    className={`flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      active
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-semibold transition cursor-pointer ${active
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'text-slate-500 hover:text-slate-800'
+                      }`}
                   >
                     <Icon className={`h-4 w-4 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <span className="mt-0.5 whitespace-nowrap">{item.label}</span>
@@ -884,9 +879,8 @@ export default function App() {
       {toast && (
         <div className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-sm sm:inset-x-auto sm:right-4 sm:bottom-4">
           <div
-            className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
-              toast.type === 'error' ? 'bg-rose-600' : 'bg-slate-900'
-            }`}
+            className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${toast.type === 'error' ? 'bg-rose-600' : 'bg-slate-900'
+              }`}
           >
             {toast.type === 'error' ? (
               <AlertCircle className="h-4 w-4 shrink-0" />
