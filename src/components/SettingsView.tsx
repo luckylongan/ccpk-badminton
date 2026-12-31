@@ -230,6 +230,17 @@ export const SettingsView: React.FC<Props> = ({
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
                 />
               </div>
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={form.messageBoardEnabled !== false}
+                  onChange={(e) =>
+                    setForm({ ...form, messageBoardEnabled: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                />
+                開啟留言板功能（取消勾選即關閉留言板，一般球友將隱藏分頁且無法留言）
+              </label>
             </div>
           </div>
 

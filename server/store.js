@@ -181,6 +181,7 @@ export function createDefaultData() {
       location: '市民運動中心 3F 羽球場',
       playDayOfWeek: 3, // Wednesday
       playTime: '每週三 19:00 - 21:00',
+      messageBoardEnabled: true,
       court: {
         hourlyRate: 400,
         hoursPerSession: 2,
@@ -458,6 +459,10 @@ function migrateDB(db) {
         dirty = true;
       }
     }
+  }
+  if (db.settings && db.settings.messageBoardEnabled === undefined) {
+    db.settings.messageBoardEnabled = true;
+    dirty = true;
   }
   if (!Array.isArray(db.messages)) {
     db.messages = [];

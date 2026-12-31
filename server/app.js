@@ -574,11 +574,26 @@ app.put(
 );
 
 // --- MESSAGE BOARD ---
+app.put(
+  '/api/messages/settings',
+  asyncHandler(async (req, res) => {
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db } = ctx;
+    db.settings.messageBoardEnabled = Boolean(req.body?.enabled);
+    await saveDB(db);
+    res.json(buildStatePayload(db, { isAdmin: true, currentMember: null }));
+  })
+);
+
 app.post(
   '/api/messages',
   asyncHandler(async (req, res) => {
     const db = await loadDB();
     const auth = getAuthContext(req, db);
+    if (db.settings.messageBoardEnabled === false && !auth.isAdmin) {
+      return res.status(403).json({ error: '留言板目前已關閉，暫時無法留言' });
+    }
     const { content, isAnonymous = false, authorName = '', adminOnly = false } = req.body || {};
     const trimmedContent = String(content || '').trim();
     if (!trimmedContent) {
@@ -640,6 +655,18 @@ app.put(
 );
 
 app.delete(
+  '/api/messages',
+  asyncHandler(async (req, res) => {
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db } = ctx;
+    db.messages = [];
+    await saveDB(db);
+    res.json(buildStatePayload(db, { isAdmin: true, currentMember: null }));
+  })
+);
+
+app.delete(
   '/api/messages/:id',
   asyncHandler(async (req, res) => {
     const db = await loadDB();
@@ -675,6 +702,10 @@ app.put(
       clubName: incoming.clubName ?? db.settings.clubName,
       location: incoming.location ?? db.settings.location,
       playTime: incoming.playTime ?? db.settings.playTime,
+      messageBoardEnabled:
+        incoming.messageBoardEnabled !== undefined
+          ? Boolean(incoming.messageBoardEnabled)
+          : db.settings.messageBoardEnabled ?? true,
       court: {
         hourlyRate: Math.max(0, Number(incoming.court?.hourlyRate ?? db.settings.court.hourlyRate)),
         hoursPerSession: Math.max(

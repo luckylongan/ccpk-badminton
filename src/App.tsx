@@ -103,6 +103,9 @@ export default function App() {
       if (!data.isAdmin && (activeTab === 'finance' || activeTab === 'settings')) {
         setActiveTab('wednesday');
       }
+      if (!data.isAdmin && data.settings.messageBoardEnabled === false && activeTab === 'messages') {
+        setActiveTab('wednesday');
+      }
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : '無法連線至伺服器', 'error');
     } finally {
@@ -240,7 +243,12 @@ export default function App() {
     );
   }
 
-  const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || state.isAdmin);
+  const messageBoardEnabled = state.settings.messageBoardEnabled !== false;
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (item.adminOnly && !state.isAdmin) return false;
+    if (item.key === 'messages' && !messageBoardEnabled && !state.isAdmin) return false;
+    return true;
+  });
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 text-slate-900">
@@ -449,6 +457,15 @@ export default function App() {
                 >
                   <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
+                  {item.key === 'messages' && !messageBoardEnabled && state.isAdmin && (
+                    <span
+                      className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                        active ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      已關閉
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -824,30 +841,43 @@ export default function App() {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-sm lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5">
-          {[
+        {(() => {
+          const mobileItems = [
             { key: 'wednesday' as TabKey, label: '報名表', icon: CalendarCheck },
             { key: 'dashboard' as TabKey, label: '總覽', icon: LayoutDashboard },
             { key: 'shuttles' as TabKey, label: '羽球庫存', icon: Feather },
-            { key: 'messages' as TabKey, label: '留言板', icon: MessageSquare },
+            ...(messageBoardEnabled || state.isAdmin
+              ? [{ key: 'messages' as TabKey, label: '留言板', icon: MessageSquare }]
+              : []),
             { key: 'members' as TabKey, label: '團員', icon: Users },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                onClick={() => handleNavigate(item.key)}
-                className={`flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-semibold transition cursor-pointer ${
-                  active ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <Icon className={`h-4 w-4 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
-                <span className="mt-0.5 whitespace-nowrap">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+          ];
+          return (
+            <div
+              className={`mx-auto grid max-w-lg gap-0.5 ${
+                mobileItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+              }`}
+            >
+              {mobileItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    onClick={() => handleNavigate(item.key)}
+                    className={`flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      active
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
+                    <span className="mt-0.5 whitespace-nowrap">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
       </nav>
 
       {/* Toast Notification */}

@@ -39,6 +39,7 @@ export interface ClubSettings {
   location: string;
   playDayOfWeek: number;
   playTime: string;
+  messageBoardEnabled?: boolean;
   court: CourtConfig;
   plans: PlansConfig;
   oneHourPricing: OneHourPricingConfig;
