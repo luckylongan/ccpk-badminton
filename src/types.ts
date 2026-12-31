@@ -196,6 +196,18 @@ export interface ExtraTransaction {
   description: string;
 }
 
+export interface BoardMessage {
+  id: string;
+  authorName: string;
+  isAnonymous: boolean;
+  adminOnly: boolean;
+  content: string;
+  memberId: string | null;
+  adminReply?: string;
+  repliedAt?: string | null;
+  createdAt: string;
+}
+
 export interface FinancialSummary {
   membershipIncome: number;
   dropinIncomePaid: number;
@@ -228,14 +240,15 @@ export interface AppState {
   feePayments: FeePayment[];
   sessions: ClubSession[];
   extraTransactions: ExtraTransaction[];
+  messages: BoardMessage[];
   financials: FinancialSummary | null;
 }
 
 export type TabKey =
-  | 'dashboard'
   | 'wednesday'
-  | 'members'
-  | 'leaves'
+  | 'dashboard'
   | 'shuttles'
+  | 'messages'
+  | 'members'
   | 'finance'
   | 'settings';

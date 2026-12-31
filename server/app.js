@@ -284,6 +284,15 @@ function buildStatePayload(db, authCtx) {
         stockValue: 0,
       }));
 
+  const allMessages = Array.isArray(db.messages) ? db.messages : [];
+  const visibleMessages = isAdmin
+    ? allMessages
+    : allMessages.filter(
+        (msg) =>
+          !msg.adminOnly ||
+          Boolean(currentMember && msg.memberId && msg.memberId === currentMember.id)
+      );
+
   return {
     isAdmin,
     currentMember: enrichedCurrentMember,
@@ -298,6 +307,7 @@ function buildStatePayload(db, authCtx) {
     feePayments: isAdmin ? db.feePayments : [],
     sessions: safeSessions,
     extraTransactions: isAdmin ? db.extraTransactions : [],
+    messages: visibleMessages,
     financials: isAdmin ? computeFinancialSummary(db) : null,
   };
 }
@@ -499,12 +509,13 @@ app.get(
   })
 );
 
-// --- PUBLIC / USER LOCATION & PLAY TIME UPDATES ---
+// --- ADMIN ONLY LOCATION & PLAY TIME UPDATES ---
 app.put(
   '/api/location',
   asyncHandler(async (req, res) => {
-    const db = await loadDB();
-    const auth = getAuthContext(req, db);
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db, auth } = ctx;
     const location = String(req.body?.location || '').trim();
     if (!location) {
       return res.status(400).json({ error: '請輸入打球地點' });
@@ -518,8 +529,9 @@ app.put(
 app.put(
   '/api/play-time',
   asyncHandler(async (req, res) => {
-    const db = await loadDB();
-    const auth = getAuthContext(req, db);
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db, auth } = ctx;
     const playTime = String(req.body?.playTime || '').trim();
     if (!playTime) {
       return res.status(400).json({ error: '請輸入打球時間' });
@@ -533,14 +545,101 @@ app.put(
 app.put(
   '/api/sessions/:date/location',
   asyncHandler(async (req, res) => {
-    const db = await loadDB();
-    const auth = getAuthContext(req, db);
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db, auth } = ctx;
     const location = String(req.body?.location || '').trim();
     if (!location) {
       return res.status(400).json({ error: '請輸入場地地點' });
     }
     const session = getOrCreateSession(db, req.params.date);
     session.courtNote = location;
+    await saveDB(db);
+    res.json(buildStatePayload(db, auth));
+  })
+);
+
+// --- MESSAGE BOARD ---
+app.post(
+  '/api/messages',
+  asyncHandler(async (req, res) => {
+    const db = await loadDB();
+    const auth = getAuthContext(req, db);
+    const { content, isAnonymous = false, authorName = '', adminOnly = false } = req.body || {};
+    const trimmedContent = String(content || '').trim();
+    if (!trimmedContent) {
+      return res.status(400).json({ error: '請輸入留言內容' });
+    }
+    if (trimmedContent.length > 1000) {
+      return res.status(400).json({ error: '留言內容請勿超過 1000 字' });
+    }
+
+    const anon = Boolean(isAnonymous);
+    let resolvedAuthor = '匿名球友';
+    if (!anon) {
+      if (auth.isAdmin && !String(authorName || '').trim()) {
+        resolvedAuthor = '管理者';
+      } else if (auth.currentMember && !String(authorName || '').trim()) {
+        resolvedAuthor = auth.currentMember.name;
+      } else {
+        resolvedAuthor = String(authorName || '').trim();
+      }
+      if (!resolvedAuthor) {
+        return res.status(400).json({ error: '實名留言請填寫姓名，或改選匿名留言' });
+      }
+    }
+
+    if (!Array.isArray(db.messages)) db.messages = [];
+    db.messages.unshift({
+      id: createId('msg'),
+      authorName: resolvedAuthor,
+      isAnonymous: anon,
+      adminOnly: Boolean(adminOnly),
+      content: trimmedContent,
+      memberId: !anon && auth.currentMember ? auth.currentMember.id : null,
+      adminReply: '',
+      repliedAt: null,
+      createdAt: new Date().toISOString(),
+    });
+
+    await saveDB(db);
+    res.json(buildStatePayload(db, auth));
+  })
+);
+
+app.put(
+  '/api/messages/:id/reply',
+  asyncHandler(async (req, res) => {
+    const ctx = await requireAdminContext(req, res);
+    if (!ctx) return;
+    const { db } = ctx;
+    if (!Array.isArray(db.messages)) db.messages = [];
+    const msg = db.messages.find((m) => m.id === req.params.id);
+    if (!msg) return res.status(404).json({ error: '找不到該則留言' });
+
+    const reply = String(req.body?.adminReply || '').trim();
+    msg.adminReply = reply;
+    msg.repliedAt = reply ? new Date().toISOString() : null;
+    await saveDB(db);
+    res.json(buildStatePayload(db, { isAdmin: true, currentMember: null }));
+  })
+);
+
+app.delete(
+  '/api/messages/:id',
+  asyncHandler(async (req, res) => {
+    const db = await loadDB();
+    const auth = getAuthContext(req, db);
+    if (!Array.isArray(db.messages)) db.messages = [];
+    const msg = db.messages.find((m) => m.id === req.params.id);
+    if (!msg) return res.status(404).json({ error: '找不到該則留言' });
+
+    const isOwner = Boolean(auth.currentMember && msg.memberId && msg.memberId === auth.currentMember.id);
+    if (!auth.isAdmin && !isOwner) {
+      return res.status(403).json({ error: '只有管理者或留言本人可以刪除此則留言' });
+    }
+
+    db.messages = db.messages.filter((m) => m.id !== req.params.id);
     await saveDB(db);
     res.json(buildStatePayload(db, auth));
   })
@@ -1498,6 +1597,7 @@ app.post(
       feePayments: imported.feePayments || [],
       sessions: imported.sessions || [],
       extraTransactions: imported.extraTransactions || [],
+      messages: imported.messages || [],
     };
     await saveDB(merged);
     res.json(buildStatePayload(merged, { isAdmin: true, currentMember: null }));

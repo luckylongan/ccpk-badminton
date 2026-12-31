@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   CalendarCheck,
   Users,
-  CalendarOff,
   Feather,
   Wallet,
   Settings,
@@ -17,16 +16,17 @@ import {
   UserPlus,
   KeyRound,
   LogIn,
+  MessageSquare,
 } from 'lucide-react';
 import { AppState, PlanType, TabKey } from './types';
 import { apiRequest, formatMoney, setStoredToken } from './api';
 import { DashboardView } from './components/DashboardView';
 import { WednesdayView } from './components/WednesdayView';
 import { MembersFeesView } from './components/MembersFeesView';
-import { LeavesView } from './components/LeavesView';
 import { ShuttlesView } from './components/ShuttlesView';
 import { FinanceCourtsView } from './components/FinanceCourtsView';
 import { SettingsView } from './components/SettingsView';
+import { MessageBoardView } from './components/MessageBoardView';
 
 const NAV_ITEMS: {
   key: TabKey;
@@ -34,11 +34,11 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
 }[] = [
-  { key: 'dashboard', label: '社團總覽', icon: LayoutDashboard },
   { key: 'wednesday', label: '報名表', icon: CalendarCheck },
-  { key: 'leaves', label: '請假與展延', icon: CalendarOff },
-  { key: 'members', label: '團員名單', icon: Users },
+  { key: 'dashboard', label: '總覽', icon: LayoutDashboard },
   { key: 'shuttles', label: '羽球庫存', icon: Feather },
+  { key: 'messages', label: '留言板', icon: MessageSquare },
+  { key: 'members', label: '團員名單', icon: Users },
   { key: 'finance', label: '場地費與公費', icon: Wallet, adminOnly: true },
   { key: 'settings', label: '後台設定', icon: Settings, adminOnly: true },
 ];
@@ -57,7 +57,7 @@ function getInitialFontSize(): FontSizeOption {
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabKey>('wednesday');
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [fontSize, setFontSize] = useState<FontSizeOption>(getInitialFontSize);
@@ -101,7 +101,7 @@ export default function App() {
       setState(data);
       setSelectedDate((prev) => prev || data.nearestWednesday);
       if (!data.isAdmin && (activeTab === 'finance' || activeTab === 'settings')) {
-        setActiveTab('dashboard');
+        setActiveTab('wednesday');
       }
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : '無法連線至伺服器', 'error');
@@ -217,7 +217,7 @@ export default function App() {
     }
     setStoredToken('');
     if (activeTab === 'finance' || activeTab === 'settings') {
-      setActiveTab('dashboard');
+      setActiveTab('wednesday');
     }
     await fetchState();
     notify('已登出');
@@ -258,7 +258,7 @@ export default function App() {
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
               <div
-                onClick={() => handleNavigate('dashboard')}
+                onClick={() => handleNavigate('wednesday')}
                 className="flex min-w-0 cursor-pointer items-center gap-2"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs sm:h-9 sm:w-9">
@@ -498,16 +498,6 @@ export default function App() {
 
         {/* Active View Content */}
         <main className="min-w-0 flex-1 overflow-x-hidden">
-          {activeTab === 'dashboard' && (
-            <DashboardView
-              state={state}
-              onNavigate={handleNavigate}
-              onStateChange={setState}
-              notify={notify}
-              onOpenRegister={() => openAuthModal('member_register')}
-              onOpenMemberLogin={() => openAuthModal('member_login')}
-            />
-          )}
           {activeTab === 'wednesday' && (
             <WednesdayView
               state={state}
@@ -516,22 +506,27 @@ export default function App() {
               onStateChange={setState}
               notify={notify}
               onOpenMemberLogin={() => openAuthModal('member_login')}
+              onOpenMemberRegister={() => openAuthModal('member_register')}
             />
           )}
-          {activeTab === 'members' && (
-            <MembersFeesView state={state} onStateChange={setState} notify={notify} />
-          )}
-          {activeTab === 'leaves' && (
-            <LeavesView
+          {activeTab === 'dashboard' && (
+            <DashboardView
               state={state}
+              selectedDate={selectedDate || state.nearestWednesday}
+              onSelectDate={setSelectedDate}
+              onNavigate={handleNavigate}
               onStateChange={setState}
               notify={notify}
-              onOpenMemberLogin={() => openAuthModal('member_login')}
-              onOpenMemberRegister={() => openAuthModal('member_register')}
             />
           )}
           {activeTab === 'shuttles' && (
             <ShuttlesView state={state} onStateChange={setState} notify={notify} />
+          )}
+          {activeTab === 'messages' && (
+            <MessageBoardView state={state} onStateChange={setState} notify={notify} />
+          )}
+          {activeTab === 'members' && (
+            <MembersFeesView state={state} onStateChange={setState} notify={notify} />
           )}
           {activeTab === 'finance' && state.isAdmin && (
             <FinanceCourtsView
@@ -831,13 +826,11 @@ export default function App() {
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-sm lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5">
           {[
-            { key: 'dashboard' as TabKey, label: '總覽', icon: LayoutDashboard },
             { key: 'wednesday' as TabKey, label: '報名表', icon: CalendarCheck },
-            { key: 'leaves' as TabKey, label: '請假', icon: CalendarOff },
+            { key: 'dashboard' as TabKey, label: '總覽', icon: LayoutDashboard },
+            { key: 'shuttles' as TabKey, label: '羽球庫存', icon: Feather },
+            { key: 'messages' as TabKey, label: '留言板', icon: MessageSquare },
             { key: 'members' as TabKey, label: '團員', icon: Users },
-            ...(state.isAdmin
-              ? [{ key: 'finance' as TabKey, label: '公費', icon: Wallet }]
-              : [{ key: 'shuttles' as TabKey, label: '庫存', icon: Feather }]),
           ].map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.key;

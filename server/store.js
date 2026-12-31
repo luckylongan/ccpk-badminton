@@ -435,6 +435,7 @@ export function createDefaultData() {
       },
     ],
     extraTransactions: [],
+    messages: [],
   };
 }
 
@@ -457,6 +458,10 @@ function migrateDB(db) {
         dirty = true;
       }
     }
+  }
+  if (!Array.isArray(db.messages)) {
+    db.messages = [];
+    dirty = true;
   }
   return { db, dirty };
 }
