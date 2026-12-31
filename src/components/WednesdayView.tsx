@@ -580,17 +580,19 @@ export const WednesdayView: React.FC<Props> = ({
                                 )}
                               </div>
                               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
-                                {memberInfo && memberInfo.planType !== 'dropin' && (
-                                  <>
-                                    <span>
-                                      請假額度：{memberInfo.extendedWeeks}/
-                                      {memberInfo.cycleMaxLeaves} 次
-                                    </span>
-                                    {(isAdmin || isSelf) && memberInfo.nextPaymentDate && (
-                                      <span>下次收費：{memberInfo.nextPaymentDate}</span>
-                                    )}
-                                  </>
-                                )}
+                                {(isAdmin || isSelf) &&
+                                  memberInfo &&
+                                  memberInfo.planType !== 'dropin' && (
+                                    <>
+                                      <span>
+                                        請假額度：{memberInfo.extendedWeeks}/
+                                        {memberInfo.cycleMaxLeaves} 次
+                                      </span>
+                                      {memberInfo.nextPaymentDate && (
+                                        <span>下次收費：{memberInfo.nextPaymentDate}</span>
+                                      )}
+                                    </>
+                                  )}
                                 {reg.note && <span className="text-slate-600">備註：{reg.note}</span>}
                               </div>
                             </div>

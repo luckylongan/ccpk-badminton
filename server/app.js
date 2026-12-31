@@ -247,7 +247,7 @@ function buildStatePayload(db, authCtx) {
     ? enrichedMembers.find((m) => m.id === currentMember.id) || null
     : null;
 
-  // Privacy guard: 公費帳本與個人流水帳只讓管理者看得到
+  // Privacy guard: 公費帳本、個人流水帳、他人請假額度與展延資訊僅本人或管理者可見
   const safeMembers = isAdmin
     ? enrichedMembers
     : enrichedMembers.map((m) => {
@@ -256,10 +256,24 @@ function buildStatePayload(db, authCtx) {
         }
         return {
           ...m,
+          cycleStartDate: null,
+          cycleSessions: 0,
+          cycleMaxLeaves: 0,
+          cycleLeavesCount: 0,
+          extendedWeeks: 0,
+          originalNextPaymentDate: null,
+          nextPaymentDate: null,
+          remainingLeavesQuota: 0,
           paidCurrentCycle: true,
           lastPaidDate: null,
         };
       });
+
+  const visibleLeaves = isAdmin
+    ? db.leaves
+    : currentMember
+      ? db.leaves.filter((l) => l.memberId === currentMember.id)
+      : [];
 
   const safeSessions = [...db.sessions]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -301,7 +315,7 @@ function buildStatePayload(db, authCtx) {
     planMetrics,
     oneHourMetrics,
     members: safeMembers,
-    leaves: db.leaves,
+    leaves: visibleLeaves,
     shuttleTypes: safeShuttleTypes,
     shuttlePurchases: isAdmin ? db.shuttlePurchases : [],
     feePayments: isAdmin ? db.feePayments : [],

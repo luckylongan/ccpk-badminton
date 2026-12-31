@@ -359,12 +359,12 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-slate-700">
-                      {m.cycleStartDate || '—'}
+                      {isAdmin || isSelf ? m.cycleStartDate || '—' : '—'}
                     </td>
                     <td className="px-4 py-3.5 text-xs">
                       {m.planType === 'dropin' ? (
                         <span className="text-slate-400">不適用</span>
-                      ) : (
+                      ) : isAdmin || isSelf ? (
                         <div>
                           <span className="font-semibold text-slate-800">
                             {m.extendedWeeks} / {m.cycleMaxLeaves} 次
@@ -375,20 +375,28 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
                             </div>
                           )}
                         </div>
+                      ) : (
+                        <span className="text-slate-400">僅本人可見</span>
                       )}
                     </td>
                     <td className="px-4 py-3.5 text-xs">
-                      {m.nextPaymentDate ? (
-                        <div>
-                          <div className="font-bold text-slate-900">{m.nextPaymentDate}</div>
-                          {m.extendedWeeks > 0 && m.originalNextPaymentDate && (
-                            <div className="text-[11px] text-slate-400 line-through">
-                              原 {m.originalNextPaymentDate}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
+                      {m.planType === 'dropin' ? (
                         <span className="text-slate-400">單次收費</span>
+                      ) : isAdmin || isSelf ? (
+                        m.nextPaymentDate ? (
+                          <div>
+                            <div className="font-bold text-slate-900">{m.nextPaymentDate}</div>
+                            {m.extendedWeeks > 0 && m.originalNextPaymentDate && (
+                              <div className="text-[11px] text-slate-400 line-through">
+                                原 {m.originalNextPaymentDate}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )
+                      ) : (
+                        <span className="text-slate-400">僅本人可見</span>
                       )}
                     </td>
                     {isAdmin && (
