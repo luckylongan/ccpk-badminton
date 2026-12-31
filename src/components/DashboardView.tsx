@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   Wallet,
-  Feather,
   Users,
   AlertTriangle,
   ArrowRight,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AppState, TabKey } from '../types';
 import { apiRequest, formatMoney, planBadgeClass, planLabel } from '../api';
+import { ShuttlecockIcon } from './ShuttlecockIcon';
 
 interface Props {
   state: AppState;
@@ -450,7 +450,7 @@ export const DashboardView: React.FC<Props> = ({
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-500">羽毛球現有庫存</span>
             <div className="rounded-xl bg-sky-50 p-2 text-sky-600">
-              <Feather className="h-5 w-5" />
+              <ShuttlecockIcon className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
@@ -601,7 +601,7 @@ export const DashboardView: React.FC<Props> = ({
             {/* Card 2: Shuttle Usage */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
               <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Feather className="h-4 w-4 text-sky-600" />
+                <ShuttlecockIcon className="h-4 w-4 text-sky-600" />
                 {activeSession.date} 用球紀錄
               </h4>
 
@@ -1021,7 +1021,7 @@ export const DashboardView: React.FC<Props> = ({
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Feather className="h-4 w-4 text-sky-600" />
+              <ShuttlecockIcon className="h-4 w-4 text-sky-600" />
               各款羽毛球庫存
             </h3>
             <button

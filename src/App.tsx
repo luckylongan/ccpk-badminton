@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   CalendarCheck,
   Users,
-  Feather,
   Wallet,
   Settings,
   Lock,
@@ -27,6 +26,7 @@ import { ShuttlesView } from './components/ShuttlesView';
 import { FinanceCourtsView } from './components/FinanceCourtsView';
 import { SettingsView } from './components/SettingsView';
 import { MessageBoardView } from './components/MessageBoardView';
+import { ShuttlecockIcon } from './components/ShuttlecockIcon';
 
 const NAV_ITEMS: {
   key: TabKey;
@@ -36,7 +36,7 @@ const NAV_ITEMS: {
 }[] = [
   { key: 'wednesday', label: '報名表', icon: CalendarCheck },
   { key: 'dashboard', label: '總覽', icon: LayoutDashboard },
-  { key: 'shuttles', label: '羽球庫存', icon: Feather },
+  { key: 'shuttles', label: '羽球庫存', icon: ShuttlecockIcon },
   { key: 'messages', label: '留言板', icon: MessageSquare },
   { key: 'members', label: '團員名單', icon: Users },
   { key: 'finance', label: '場地費與公費', icon: Wallet, adminOnly: true },
@@ -270,7 +270,7 @@ export default function App() {
                 className="flex min-w-0 cursor-pointer items-center gap-2"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs sm:h-9 sm:w-9">
-                  <Feather className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <ShuttlecockIcon className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
                 </div>
                 <h1 className="truncate whitespace-nowrap text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                   {state.settings.clubName}
@@ -845,7 +845,7 @@ export default function App() {
           const mobileItems = [
             { key: 'wednesday' as TabKey, label: '報名表', icon: CalendarCheck },
             { key: 'dashboard' as TabKey, label: '總覽', icon: LayoutDashboard },
-            { key: 'shuttles' as TabKey, label: '羽球庫存', icon: Feather },
+            { key: 'shuttles' as TabKey, label: '羽球庫存', icon: ShuttlecockIcon },
             ...(messageBoardEnabled || state.isAdmin
               ? [{ key: 'messages' as TabKey, label: '留言板', icon: MessageSquare }]
               : []),

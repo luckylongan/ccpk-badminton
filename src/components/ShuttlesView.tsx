@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Feather, ShoppingCart, Plus, Trash2, Edit3, AlertTriangle, X } from 'lucide-react';
+import { ShoppingCart, Plus, Trash2, Edit3, AlertTriangle, X } from 'lucide-react';
 import { AppState, ShuttleType } from '../types';
 import { apiRequest, formatMoney } from '../api';
+import { ShuttlecockIcon } from './ShuttlecockIcon';
 
 interface Props {
   state: AppState;
@@ -446,7 +447,7 @@ export const ShuttlesView: React.FC<Props> = ({ state, onStateChange, notify }) 
           {/* Usage History Table */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Feather className="h-4 w-4 text-sky-600" />
+              <ShuttlecockIcon className="h-4 w-4 text-sky-600" />
               各週三每次用球消耗明細
             </h3>
             <div className="mt-3 overflow-x-auto">
