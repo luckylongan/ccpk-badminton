@@ -617,7 +617,7 @@ export const SettingsView: React.FC<Props> = ({
                   }
                   className="rounded border-slate-300 text-emerald-600"
                 />
-                在前台總覽顯示 1 小時計費方案（預設勾選取消＝隱藏不使用）
+                啟用 1 小時計費方案（開啟後將於總覽顯示 1 小時費率，並在報名表開放勾選「前一小時／後一小時」）
               </label>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-4">

@@ -152,12 +152,15 @@ export interface FeePayment {
   note: string;
 }
 
+export type TimeSlot = 'full' | 'first_hour' | 'second_hour';
+
 export interface Registration {
   id: string;
   memberId: string | null;
   name: string;
   planType: PlanType;
   status: 'attending' | 'leave' | 'absent';
+  timeSlot?: TimeSlot;
   dropinFee: number;
   dropinPaid: boolean;
   leaveId: string | null;

@@ -1095,10 +1095,23 @@ app.post(
       name,
       memberId = null,
       planType = 'dropin',
+      timeSlot = 'full',
       note = '',
       dropinPaid = false,
     } = req.body || {};
     const session = getOrCreateSession(db, date);
+
+    const oneHourEnabled = Boolean(db.settings.oneHourPricing?.enabled);
+    const validSlots = ['full', 'first_hour', 'second_hour'];
+    const resolvedSlot =
+      oneHourEnabled && validSlots.includes(timeSlot) ? timeSlot : 'full';
+
+    const computeDropinFeeForSlot = (slot) => {
+      if (oneHourEnabled && (slot === 'first_hour' || slot === 'second_hour')) {
+        return Number(db.settings.oneHourPricing?.plans?.dropin?.price ?? 100);
+      }
+      return Number(db.settings.plans.dropin.price ?? 200);
+    };
 
     let resolvedMember = memberId ? db.members.find((m) => m.id === memberId) : null;
     if (!resolvedMember && name) {
@@ -1115,6 +1128,10 @@ app.post(
     );
     if (existing) {
       existing.status = 'attending';
+      existing.timeSlot = resolvedSlot;
+      if (existing.planType === 'dropin') {
+        existing.dropinFee = computeDropinFeeForSlot(resolvedSlot);
+      }
       if (existing.leaveId) {
         removeLeaveInternal(db, existing.leaveId);
         existing.leaveId = null;
@@ -1125,7 +1142,7 @@ app.post(
     }
 
     const finalPlan = resolvedMember ? resolvedMember.planType : planType;
-    const dropinFee = finalPlan === 'dropin' ? db.settings.plans.dropin.price : 0;
+    const dropinFee = finalPlan === 'dropin' ? computeDropinFeeForSlot(resolvedSlot) : 0;
 
     session.registrations.push({
       id: createId('reg'),
@@ -1133,6 +1150,7 @@ app.post(
       name: finalName,
       planType: finalPlan,
       status: 'attending',
+      timeSlot: resolvedSlot,
       dropinFee,
       dropinPaid: auth.isAdmin ? Boolean(dropinPaid) : false,
       leaveId: null,
@@ -1163,7 +1181,21 @@ app.put(
         .json({ error: '請先登入本人團員帳號或管理者帳號才能更改出席／請假狀態' });
     }
 
-    const { status, dropinPaid, dropinFee, note, leaveReason } = req.body || {};
+    const { status, timeSlot, dropinPaid, dropinFee, note, leaveReason } = req.body || {};
+
+    if (timeSlot !== undefined) {
+      const oneHourEnabled = Boolean(db.settings.oneHourPricing?.enabled);
+      const validSlots = ['full', 'first_hour', 'second_hour'];
+      const resolvedSlot =
+        oneHourEnabled && validSlots.includes(timeSlot) ? timeSlot : 'full';
+      reg.timeSlot = resolvedSlot;
+      if (reg.planType === 'dropin' && dropinFee === undefined) {
+        reg.dropinFee =
+          oneHourEnabled && (resolvedSlot === 'first_hour' || resolvedSlot === 'second_hour')
+            ? Number(db.settings.oneHourPricing?.plans?.dropin?.price ?? 100)
+            : Number(db.settings.plans.dropin.price ?? 200);
+      }
+    }
 
     if (status !== undefined && status !== reg.status) {
       if (status === 'leave') {
