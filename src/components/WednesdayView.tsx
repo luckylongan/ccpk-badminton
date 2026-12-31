@@ -190,7 +190,7 @@ export const WednesdayView: React.FC<Props> = ({
 
   const handleStatusChange = async (
     regId: string,
-    status: 'attending' | 'leave' | 'absent',
+    status: 'attending' | 'leave' | 'absent' | 'cancelled',
     memberName: string
   ) => {
     let leaveReason = '';
@@ -201,6 +201,15 @@ export const WednesdayView: React.FC<Props> = ({
       );
       if (prompted === null) return;
       leaveReason = prompted;
+    }
+    if (status === 'cancelled') {
+      if (
+        !window.confirm(
+          `確定要取消「${memberName}」本場零打報名嗎？（取消後將對一般球友隱藏，僅管理者保留紀錄）`
+        )
+      ) {
+        return;
+      }
     }
     setBusy(true);
     try {
@@ -215,7 +224,9 @@ export const WednesdayView: React.FC<Props> = ({
       notify(
         status === 'leave'
           ? `已為 ${memberName} 登記請假，符合額度者將自動展延下次收費日！`
-          : `已更新 ${memberName} 狀態`
+          : status === 'cancelled'
+            ? `已取消 ${memberName} 本場零打報名`
+            : `已更新 ${memberName} 狀態`
       );
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : '更新失敗', 'error');
@@ -277,14 +288,14 @@ export const WednesdayView: React.FC<Props> = ({
 
   const attendingRegs = currentSession?.registrations.filter((r) => r.status === 'attending') || [];
   const leaveRegs = currentSession?.registrations.filter((r) => r.status === 'leave') || [];
+  const cancelledRegs =
+    currentSession?.registrations.filter((r) => r.status === 'cancelled') || [];
   const firstHourCount = attendingRegs.filter(
     (r) => !r.timeSlot || r.timeSlot === 'full' || r.timeSlot === 'first_hour'
   ).length;
   const secondHourCount = attendingRegs.filter(
     (r) => !r.timeSlot || r.timeSlot === 'full' || r.timeSlot === 'second_hour'
   ).length;
-  const sessionCapacity =
-    (currentSession?.courtCount || settings.court.defaultCourts) * settings.court.playersPerCourt;
 
   return (
     <div className="space-y-5">
@@ -428,17 +439,19 @@ export const WednesdayView: React.FC<Props> = ({
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900">
-                      本場租用 {currentSession.courtCount} 面場地（建議 {sessionCapacity} 人）
+                      本場租用 {currentSession.courtCount} 面場地
                     </div>
                     <div className="text-xs text-slate-500">
                       出席 {attendingRegs.length} 人 ・ 請假 {leaveRegs.length} 人
-                      {oneHourEnabled ? (
-                        <span className="ml-1.5 font-medium text-emerald-700">
-                          （前1小時 {firstHourCount}/{sessionCapacity} 人 ・ 後1小時 {secondHourCount}/
-                          {sessionCapacity} 人）
+                      {isAdmin && cancelledRegs.length > 0 && (
+                        <span className="ml-1.5 text-slate-400">
+                          ・ 零打取消 {cancelledRegs.length} 人
                         </span>
-                      ) : (
-                        <> ・ 剩餘名額 {Math.max(0, sessionCapacity - attendingRegs.length)} 人</>
+                      )}
+                      {oneHourEnabled && (
+                        <span className="ml-1.5 font-medium text-emerald-700">
+                          （前1小時 {firstHourCount} 人 ・ 後1小時 {secondHourCount} 人）
+                        </span>
                       )}
                     </div>
                   </div>
@@ -595,11 +608,16 @@ export const WednesdayView: React.FC<Props> = ({
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold text-slate-900">本場次名單</h3>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                      出席 {attendingRegs.length} / {sessionCapacity} 人
+                      出席 {attendingRegs.length} 人
                     </span>
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                       請假 {leaveRegs.length} 人
                     </span>
+                    {isAdmin && cancelledRegs.length > 0 && (
+                      <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                        已取消 {cancelledRegs.length} 人（僅管理可見）
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     {!isAdmin && !currentMember && (
@@ -642,13 +660,15 @@ export const WednesdayView: React.FC<Props> = ({
                         <div
                           key={reg.id}
                           className={`flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
-                            isSelf
-                              ? 'bg-sky-50/50'
-                              : reg.status === 'leave'
-                                ? 'bg-amber-50/40'
-                                : reg.status === 'absent'
-                                  ? 'bg-slate-50/70 opacity-70'
-                                  : ''
+                            reg.status === 'cancelled'
+                              ? 'bg-slate-100/80 opacity-65'
+                              : isSelf
+                                ? 'bg-sky-50/50'
+                                : reg.status === 'leave'
+                                  ? 'bg-amber-50/40'
+                                  : reg.status === 'absent'
+                                    ? 'bg-slate-50/70 opacity-70'
+                                    : ''
                           }`}
                         >
                           <div className="flex items-start gap-3">
@@ -657,7 +677,11 @@ export const WednesdayView: React.FC<Props> = ({
                             </span>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-semibold text-slate-900">
+                                <span
+                                  className={`font-semibold text-slate-900 ${
+                                    reg.status === 'cancelled' ? 'line-through text-slate-500' : ''
+                                  }`}
+                                >
                                   {reg.name}
                                   {isSelf && (
                                     <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">
@@ -672,6 +696,11 @@ export const WednesdayView: React.FC<Props> = ({
                                 >
                                   {planLabel(reg.planType)}
                                 </span>
+                                {reg.status === 'cancelled' && (
+                                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                    已取消（僅管理者可見）
+                                  </span>
+                                )}
                                 {(oneHourEnabled || (reg.timeSlot && reg.timeSlot !== 'full')) && (
                                   <span
                                     className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -689,7 +718,7 @@ export const WednesdayView: React.FC<Props> = ({
                                         : '全程2hr'}
                                   </span>
                                 )}
-                                {isAdmin && reg.planType === 'dropin' && (
+                                {isAdmin && reg.planType === 'dropin' && reg.status !== 'cancelled' && (
                                   <span
                                     className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                       reg.dropinPaid
@@ -751,18 +780,35 @@ export const WednesdayView: React.FC<Props> = ({
                                   出席
                                 </button>
 
-                                <button
-                                  disabled={busy}
-                                  onClick={() => handleStatusChange(reg.id, 'leave', reg.name)}
-                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                                    reg.status === 'leave'
-                                      ? 'bg-amber-500 text-white shadow-xs'
-                                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-amber-50'
-                                  }`}
-                                >
-                                  <CalendarOff className="h-3.5 w-3.5" />
-                                  請假
-                                </button>
+                                {reg.planType === 'dropin' ? (
+                                  <button
+                                    disabled={busy}
+                                    onClick={() =>
+                                      handleStatusChange(reg.id, 'cancelled', reg.name)
+                                    }
+                                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                                      reg.status === 'cancelled'
+                                        ? 'bg-rose-600 text-white shadow-xs'
+                                        : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                    }`}
+                                  >
+                                    <XCircle className="h-3.5 w-3.5" />
+                                    取消報名
+                                  </button>
+                                ) : (
+                                  <button
+                                    disabled={busy}
+                                    onClick={() => handleStatusChange(reg.id, 'leave', reg.name)}
+                                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                                      reg.status === 'leave'
+                                        ? 'bg-amber-500 text-white shadow-xs'
+                                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-amber-50'
+                                    }`}
+                                  >
+                                    <CalendarOff className="h-3.5 w-3.5" />
+                                    請假
+                                  </button>
+                                )}
                               </>
                             ) : (
                               <span

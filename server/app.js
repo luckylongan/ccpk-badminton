@@ -251,23 +251,23 @@ function buildStatePayload(db, authCtx) {
   const safeMembers = isAdmin
     ? enrichedMembers
     : enrichedMembers.map((m) => {
-        if (currentMember && m.id === currentMember.id) {
-          return m;
-        }
-        return {
-          ...m,
-          cycleStartDate: null,
-          cycleSessions: 0,
-          cycleMaxLeaves: 0,
-          cycleLeavesCount: 0,
-          extendedWeeks: 0,
-          originalNextPaymentDate: null,
-          nextPaymentDate: null,
-          remainingLeavesQuota: 0,
-          paidCurrentCycle: true,
-          lastPaidDate: null,
-        };
-      });
+      if (currentMember && m.id === currentMember.id) {
+        return m;
+      }
+      return {
+        ...m,
+        cycleStartDate: null,
+        cycleSessions: 0,
+        cycleMaxLeaves: 0,
+        cycleLeavesCount: 0,
+        extendedWeeks: 0,
+        originalNextPaymentDate: null,
+        nextPaymentDate: null,
+        remainingLeavesQuota: 0,
+        paidCurrentCycle: true,
+        lastPaidDate: null,
+      };
+    });
 
   const visibleLeaves = isAdmin
     ? db.leaves
@@ -282,30 +282,32 @@ function buildStatePayload(db, authCtx) {
       return {
         ...s,
         courtPaid: false,
-        registrations: s.registrations.map((r) => ({
-          ...r,
-          dropinPaid: false,
-        })),
+        registrations: s.registrations
+          .filter((r) => r.status !== 'cancelled')
+          .map((r) => ({
+            ...r,
+            dropinPaid: false,
+          })),
       };
     });
 
   const safeShuttleTypes = isAdmin
     ? shuttleInventory
     : shuttleInventory.map((st) => ({
-        ...st,
-        purchasedCost: 0,
-        usedCost: 0,
-        stockValue: 0,
-      }));
+      ...st,
+      purchasedCost: 0,
+      usedCost: 0,
+      stockValue: 0,
+    }));
 
   const allMessages = Array.isArray(db.messages) ? db.messages : [];
   const visibleMessages = isAdmin
     ? allMessages
     : allMessages.filter(
-        (msg) =>
-          !msg.adminOnly ||
-          Boolean(currentMember && msg.memberId && msg.memberId === currentMember.id)
-      );
+      (msg) =>
+        !msg.adminOnly ||
+        Boolean(currentMember && msg.memberId && msg.memberId === currentMember.id)
+    );
 
   return {
     isAdmin,
@@ -732,7 +734,7 @@ app.put(
             1,
             Number(
               incoming.plans?.quarterly?.sessionsPerMonth ??
-                db.settings.plans.quarterly.sessionsPerMonth
+              db.settings.plans.quarterly.sessionsPerMonth
             )
           ),
           price: Math.max(
@@ -754,7 +756,7 @@ app.put(
             1,
             Number(
               incoming.plans?.monthly?.sessionsPerMonth ??
-                db.settings.plans.monthly.sessionsPerMonth
+              db.settings.plans.monthly.sessionsPerMonth
             )
           ),
           price: Math.max(
@@ -805,7 +807,7 @@ app.put(
               1,
               Number(
                 incOneHour.plans?.quarterly?.sessionsPerMonth ??
-                  prevOneHour.plans.quarterly.sessionsPerMonth
+                prevOneHour.plans.quarterly.sessionsPerMonth
               )
             ),
             price: Math.max(
@@ -829,7 +831,7 @@ app.put(
               1,
               Number(
                 incOneHour.plans?.monthly?.sessionsPerMonth ??
-                  prevOneHour.plans.monthly.sessionsPerMonth
+                prevOneHour.plans.monthly.sessionsPerMonth
               )
             ),
             price: Math.max(

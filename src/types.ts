@@ -160,7 +160,7 @@ export interface Registration {
   memberId: string | null;
   name: string;
   planType: PlanType;
-  status: 'attending' | 'leave' | 'absent';
+  status: 'attending' | 'leave' | 'absent' | 'cancelled';
   timeSlot?: TimeSlot;
   dropinFee: number;
   dropinPaid: boolean;

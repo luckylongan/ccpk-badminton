@@ -90,7 +90,10 @@ export const DashboardView: React.FC<Props> = ({
   }, [activeSession]);
 
   useEffect(() => {
-    if (!selectedShuttleId && shuttleTypes.length > 0) {
+    if (
+      shuttleTypes.length > 0 &&
+      (!selectedShuttleId || !shuttleTypes.some((s) => s.id === selectedShuttleId))
+    ) {
       setSelectedShuttleId(shuttleTypes[0].id);
     }
   }, [shuttleTypes, selectedShuttleId]);
@@ -221,7 +224,6 @@ export const DashboardView: React.FC<Props> = ({
     ? upcomingSession.registrations.filter((r) => r.status === 'leave').length
     : 0;
   const upcomingCourtCount = upcomingSession?.courtCount || settings.court.defaultCourts;
-  const upcomingCapacity = upcomingCourtCount * settings.court.playersPerCourt;
 
   const totalStock = shuttleTypes.reduce((sum, s) => sum + Math.max(0, s.currentStock), 0);
   const lowStockTypes = shuttleTypes.filter((s) => s.isLowStock);
@@ -408,9 +410,7 @@ export const DashboardView: React.FC<Props> = ({
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-bold text-slate-900">{upcomingAttending}</span>
-            <span className="text-sm text-slate-500">
-              / {upcomingCapacity} 人（{upcomingCourtCount}面場）
-            </span>
+            <span className="text-sm text-slate-500">人（{upcomingCourtCount}面場）</span>
           </div>
           <p className="mt-1.5 text-xs text-slate-500">
             日期 {upcomingSession?.date || nearestWednesday} ・ 請假 {upcomingLeaves} 人

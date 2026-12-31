@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShoppingCart, Plus, Trash2, Edit3, AlertTriangle, X } from 'lucide-react';
 import { AppState, ShuttleType } from '../types';
 import { apiRequest, formatMoney } from '../api';
@@ -31,6 +31,19 @@ export const ShuttlesView: React.FC<Props> = ({ state, onStateChange, notify }) 
   const [pTubePrice, setPTubePrice] = useState(shuttleTypes[0]?.tubePrice || 660);
   const [pBuyer, setPBuyer] = useState('');
   const [pNote, setPNote] = useState('');
+
+  // Auto-sync selected shuttle type & default tube price when shuttleTypes changes (e.g. adding the first shuttle type!)
+  useEffect(() => {
+    if (shuttleTypes.length === 0) {
+      if (pTypeId) setPTypeId('');
+      return;
+    }
+    const existing = shuttleTypes.find((s) => s.id === pTypeId);
+    if (!existing) {
+      setPTypeId(shuttleTypes[0].id);
+      setPTubePrice(shuttleTypes[0].tubePrice);
+    }
+  }, [shuttleTypes, pTypeId]);
 
   const handleSelectPurchaseType = (id: string) => {
     setPTypeId(id);
@@ -121,11 +134,12 @@ export const ShuttlesView: React.FC<Props> = ({ state, onStateChange, notify }) 
 
   const handleRecordPurchase = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pTypeId || pTubes <= 0) {
+    const resolvedTypeId = pTypeId || shuttleTypes[0]?.id || '';
+    if (!resolvedTypeId || pTubes <= 0) {
       notify('請選擇羽球種類並輸入購買桶數', 'error');
       return;
     }
-    const st = shuttleTypes.find((s) => s.id === pTypeId);
+    const st = shuttleTypes.find((s) => s.id === resolvedTypeId);
     const perTube = st?.perTube || 12;
     setBusy(true);
     try {
@@ -133,7 +147,7 @@ export const ShuttlesView: React.FC<Props> = ({ state, onStateChange, notify }) 
         method: 'POST',
         body: {
           date: pDate,
-          shuttleTypeId: pTypeId,
+          shuttleTypeId: resolvedTypeId,
           tubes: pTubes,
           shuttleCount: Math.round(pTubes * perTube),
           tubePrice: pTubePrice,
@@ -350,7 +364,9 @@ export const ShuttlesView: React.FC<Props> = ({ state, onStateChange, notify }) 
               <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">
                 本次共購入{' '}
                 <strong>
-                  {pTubes * (shuttleTypes.find((s) => s.id === pTypeId)?.perTube || 12)}
+                  {pTubes *
+                    (shuttleTypes.find((s) => s.id === (pTypeId || shuttleTypes[0]?.id))?.perTube ||
+                      12)}
                 </strong>{' '}
                 顆，總金額 <strong className="text-sm">{formatMoney(pTubes * pTubePrice)}</strong>
               </div>
