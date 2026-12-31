@@ -3,7 +3,6 @@ import {
   MessageSquare,
   Send,
   Lock,
-  Globe,
   User,
   UserX,
   Trash2,
@@ -152,13 +151,13 @@ export const MessageBoardView: React.FC<Props> = ({ state, onStateChange, notify
       {/* Compose Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* Identity Toggle: 實名 vs 匿名 */}
+        {/* 1. 留言身分 */}
+        <div className="space-y-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700">留言身分</label>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
+            <div className="mt-1.5 grid max-w-sm grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setIsAnonymous(false)}
@@ -186,52 +185,43 @@ export const MessageBoardView: React.FC<Props> = ({ state, onStateChange, notify
             </div>
           </div>
 
-          {/* Visibility Toggle: 公開 vs 僅管理員可見 */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">誰可以看到這則留言</label>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setAdminOnly(false)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
-                  !adminOnly
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <Globe className="h-3.5 w-3.5" />
-                公開給大家
-              </button>
-              <button
-                type="button"
-                onClick={() => setAdminOnly(true)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
-                  adminOnly
-                    ? 'border-amber-500 bg-amber-50 text-amber-900'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <Lock className="h-3.5 w-3.5" />
-                僅管理員可見
-              </button>
+          {!isAnonymous && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">您的姓名 / 稱呼 *</label>
+              <input
+                type="text"
+                required
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="請輸入姓名"
+                className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500 sm:max-w-sm"
+              />
             </div>
-          </div>
+          )}
         </div>
 
-        {!isAnonymous && (
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">您的姓名 / 稱呼 *</label>
-            <input
-              type="text"
-              required
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="請輸入姓名"
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500 sm:max-w-xs"
-            />
-          </div>
-        )}
+        {/* 2. 誰可以看到這則留言（勾選方式，位於留言身分與留言內容中間） */}
+        <label
+          className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+            adminOnly
+              ? 'border-amber-400 bg-amber-50 text-amber-950'
+              : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={adminOnly}
+            onChange={(e) => setAdminOnly(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+          />
+          <Lock
+            className={`h-4 w-4 shrink-0 ${adminOnly ? 'text-amber-600' : 'text-slate-400'}`}
+          />
+          <span className="font-semibold">只讓管理員看得到</span>
+          <span className="text-xs text-slate-500">（未勾選則公開給所有球友）</span>
+        </label>
 
+        {/* 3. 留言內容 */}
         <div>
           <label className="block text-xs font-semibold text-slate-700">留言內容 *</label>
           <textarea
