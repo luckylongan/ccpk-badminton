@@ -363,8 +363,16 @@ app.post(
 app.post(
   '/api/auth/member/register',
   asyncHandler(async (req, res) => {
-    const { name, password, planType = 'dropin' } = req.body || {};
+    const { username, name, password, planType = 'dropin' } = req.body || {};
+    const trimmedUsername = String(username || '').trim();
     const trimmedName = String(name || '').trim();
+
+    if (!trimmedUsername) {
+      return res.status(400).json({ error: '請輸入帳號' });
+    }
+    if (!/^[A-Za-z0-9]{1,10}$/.test(trimmedUsername)) {
+      return res.status(400).json({ error: '帳號僅限英文或數字（大小寫皆可），最多 10 碼' });
+    }
     if (!trimmedName) {
       return res.status(400).json({ error: '請輸入姓名' });
     }
@@ -376,11 +384,11 @@ app.post(
     const finalPlan = validPlans.includes(planType) ? planType : 'dropin';
 
     const db = await loadDB();
-    const existing = db.members.find((m) => m.name === trimmedName);
-    if (existing) {
-      return res.status(400).json({
-        error: `「${trimmedName}」已在團員名單中，請直接以團員登入；若忘記密碼請聯繫管理者協助重設`,
-      });
+    const duplicateAccount = db.members.find(
+      (m) => m.username && m.username.toLowerCase() === trimmedUsername.toLowerCase()
+    );
+    if (duplicateAccount) {
+      return res.status(400).json({ error: '已有相同帳號請另外輸入' });
     }
 
     const metrics = computePlanMetrics(db.settings);
@@ -401,6 +409,7 @@ app.post(
     const { hash, salt } = hashPassword(finalPassword);
     const member = {
       id: createId('mem'),
+      username: trimmedUsername,
       name: trimmedName,
       planType: finalPlan,
       phoneOrNote: '自行註冊團員',
@@ -426,6 +435,7 @@ app.post(
       role: 'member',
       memberId: member.id,
       memberName: member.name,
+      username: member.username,
     });
   })
 );
@@ -433,16 +443,20 @@ app.post(
 app.post(
   '/api/auth/member/login',
   asyncHandler(async (req, res) => {
-    const { name, password } = req.body || {};
-    const trimmedName = String(name || '').trim();
-    if (!trimmedName || !password) {
-      return res.status(400).json({ error: '請輸入姓名與密碼' });
+    const { username, name, password } = req.body || {};
+    const identifier = String(username || name || '').trim();
+    if (!identifier || !password) {
+      return res.status(400).json({ error: '請輸入帳號與密碼' });
     }
 
     const db = await loadDB();
-    const member = db.members.find((m) => m.name === trimmedName);
+    const member =
+      db.members.find(
+        (m) => m.username && m.username.toLowerCase() === identifier.toLowerCase()
+      ) || db.members.find((m) => m.name === identifier);
+
     if (!member || !verifyPassword(String(password), member.passwordHash, member.salt)) {
-      return res.status(401).json({ error: '姓名或密碼錯誤' });
+      return res.status(401).json({ error: '帳號或密碼錯誤' });
     }
 
     const token = signToken(
@@ -454,6 +468,7 @@ app.post(
       role: 'member',
       memberId: member.id,
       memberName: member.name,
+      username: member.username || '',
     });
   })
 );
@@ -895,6 +910,7 @@ app.post(
     if (!ctx) return;
     const { db } = ctx;
     const {
+      username = '',
       name,
       planType = 'quarterly',
       phoneOrNote = '',
@@ -904,6 +920,18 @@ app.post(
       paymentNote = '',
       password,
     } = req.body || {};
+    const trimmedUsername = String(username || '').trim();
+    if (trimmedUsername) {
+      if (!/^[A-Za-z0-9]{1,10}$/.test(trimmedUsername)) {
+        return res.status(400).json({ error: '帳號僅限英文或數字（大小寫皆可），最多 10 碼' });
+      }
+      const duplicate = db.members.find(
+        (m) => m.username && m.username.toLowerCase() === trimmedUsername.toLowerCase()
+      );
+      if (duplicate) {
+        return res.status(400).json({ error: '已有相同帳號請另外輸入' });
+      }
+    }
     if (!name || !String(name).trim()) {
       return res.status(400).json({ error: '請輸入團員姓名' });
     }
@@ -929,6 +957,7 @@ app.post(
     const { hash, salt } = hashPassword(pin);
     const member = {
       id: createId('mem'),
+      username: trimmedUsername,
       name: String(name).trim(),
       planType,
       phoneOrNote: String(phoneOrNote || '').trim(),
@@ -977,6 +1006,7 @@ app.put(
     if (!member) return res.status(404).json({ error: '找不到該名團員' });
 
     const {
+      username,
       name,
       planType,
       phoneOrNote,
@@ -987,6 +1017,24 @@ app.put(
       paidCurrentCycle,
       newPassword,
     } = req.body || {};
+    if (username !== undefined) {
+      const trimmedUsername = String(username || '').trim();
+      if (trimmedUsername) {
+        if (!/^[A-Za-z0-9]{1,10}$/.test(trimmedUsername)) {
+          return res.status(400).json({ error: '帳號僅限英文或數字（大小寫皆可），最多 10 碼' });
+        }
+        const duplicate = db.members.find(
+          (m) =>
+            m.id !== member.id &&
+            m.username &&
+            m.username.toLowerCase() === trimmedUsername.toLowerCase()
+        );
+        if (duplicate) {
+          return res.status(400).json({ error: '已有相同帳號請另外輸入' });
+        }
+      }
+      member.username = trimmedUsername;
+    }
     if (name !== undefined && String(name).trim()) member.name = String(name).trim();
     if (phoneOrNote !== undefined) member.phoneOrNote = String(phoneOrNote);
     if (active !== undefined) member.active = Boolean(active);

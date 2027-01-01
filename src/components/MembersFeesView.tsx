@@ -28,6 +28,7 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
   // Add/Edit member modal
   const [showMemberModal, setShowMemberModal] = useState(false);
   const [editingMember, setEditingMember] = useState<Member | null>(null);
+  const [mUsername, setMUsername] = useState('');
   const [mName, setMName] = useState('');
   const [mPlan, setMPlan] = useState<PlanType>('quarterly');
   const [mNote, setMNote] = useState('');
@@ -50,6 +51,7 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
 
   const openAddModal = () => {
     setEditingMember(null);
+    setMUsername('');
     setMName('');
     setMPlan('quarterly');
     setMNote('');
@@ -62,6 +64,7 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
 
   const openEditModal = (m: Member) => {
     setEditingMember(m);
+    setMUsername(m.username || '');
     setMName(m.name);
     setMPlan(m.planType);
     setMNote(m.phoneOrNote);
@@ -88,6 +91,10 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
 
   const handleSaveMember = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mUsername.trim() && !/^[A-Za-z0-9]{1,10}$/.test(mUsername.trim())) {
+      notify('帳號僅限英文或數字（大小寫皆可），最多 10 碼', 'error');
+      return;
+    }
     if (!mName.trim()) {
       notify('請輸入團員姓名', 'error');
       return;
@@ -107,6 +114,7 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
         next = await apiRequest<AppState>(`/api/members/${editingMember.id}`, {
           method: 'PUT',
           body: {
+            username: mUsername.trim(),
             name: mName.trim(),
             planType: mPlan,
             phoneOrNote: mNote.trim(),
@@ -124,6 +132,7 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
         next = await apiRequest<AppState>('/api/members', {
           method: 'POST',
           body: {
+            username: mUsername.trim(),
             name: mName.trim(),
             planType: mPlan,
             phoneOrNote: mNote.trim(),
@@ -329,6 +338,11 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">
                         {m.name}
+                        {isAdmin && m.username && (
+                          <span className="ml-1.5 font-mono text-xs font-normal text-slate-500">
+                            @{m.username}
+                          </span>
+                        )}
                         {isSelf && (
                           <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">
                             本人
@@ -547,6 +561,22 @@ export const MembersFeesView: React.FC<Props> = ({ state, onStateChange, notify 
             </div>
 
             <form onSubmit={handleSaveMember} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  帳號（英數字皆可，最多 10 碼，不可重複）
+                </label>
+                <input
+                  type="text"
+                  maxLength={10}
+                  value={mUsername}
+                  onChange={(e) =>
+                    setMUsername(e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 10))
+                  }
+                  placeholder="例：ccpk01（選填）"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-slate-700">姓名 *</label>
                 <input

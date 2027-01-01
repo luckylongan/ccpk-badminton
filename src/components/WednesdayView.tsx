@@ -496,7 +496,7 @@ export const WednesdayView: React.FC<Props> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-base font-bold text-emerald-950">
                     <UserPlus className="h-4 w-4 text-emerald-700" />
-                    快速人名註冊 / 零打報名（{selectedDate}）
+                    本週打球報名 / 零打登記（{selectedDate}）
                   </h3>
                   <span className="text-xs font-medium text-emerald-700">
                     零打：{formatMoney(currentDropinPricePreview)} / 次

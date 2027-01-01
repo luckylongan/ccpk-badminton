@@ -69,6 +69,7 @@ export default function App() {
 
   // Auth Modal
   const [authModal, setAuthModal] = useState<AuthModalMode>(null);
+  const [authUsername, setAuthUsername] = useState('');
   const [authName, setAuthName] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authPlanType, setAuthPlanType] = useState<PlanType>('quarterly');
@@ -119,6 +120,7 @@ export default function App() {
 
   const openAuthModal = (mode: AuthModalMode) => {
     setAuthError('');
+    setAuthUsername('');
     setAuthName('');
     setAuthPassword('');
     setAuthPlanType('quarterly');
@@ -144,7 +146,7 @@ export default function App() {
           '/api/auth/member/login',
           {
             method: 'POST',
-            body: { name: authName.trim(), password: authPassword },
+            body: { username: authUsername.trim(), password: authPassword },
           }
         );
         setStoredToken(res.token);
@@ -152,6 +154,17 @@ export default function App() {
         await fetchState();
         notify(`歡迎回來，${res.memberName}！`);
       } else if (authModal === 'member_register') {
+        const cleanUsername = authUsername.trim();
+        if (!/^[A-Za-z0-9]{1,10}$/.test(cleanUsername)) {
+          setAuthError('帳號僅限英文或數字（大小寫皆可），最多 10 碼');
+          setAuthSubmitting(false);
+          return;
+        }
+        if (!authName.trim()) {
+          setAuthError('請輸入姓名');
+          setAuthSubmitting(false);
+          return;
+        }
         if (!/^\d{4}$/.test(authPassword.trim())) {
           setAuthError('請輸入 4 碼數字密碼');
           setAuthSubmitting(false);
@@ -162,6 +175,7 @@ export default function App() {
           {
             method: 'POST',
             body: {
+              username: cleanUsername,
               name: authName.trim(),
               password: authPassword.trim(),
               planType: authPlanType,
@@ -626,33 +640,61 @@ export default function App() {
             <p className="mt-3 text-xs text-slate-500">
               {authModal === 'admin_login' && '請輸入管理者密碼以解鎖後台管理與公費帳本。'}
               {authModal === 'member_login' &&
-                '登入後即可自行登記請假、查看展延日期與修改個人密碼；若忘記密碼請聯繫管理者協助重設。'}
+                '請輸入您的帳號（或舊帳號姓名）與 4 碼密碼登入；若忘記密碼請聯繫管理者協助重設。'}
               {authModal === 'member_register' &&
-                '請填寫姓名、選擇報名類別（季打／月打／零打）並自訂 4 碼數字密碼，之後管理者也可協助調整方案。'}
+                '請自訂帳號（英文或數字皆可，最多 10 碼）、填寫姓名、選擇報名類別並設定 4 碼數字密碼。'}
             </p>
 
             <form onSubmit={handleAuthSubmit} className="mt-4 space-y-4">
-              {authModal !== 'admin_login' && (
+              {authModal === 'member_login' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">姓名 *</label>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    帳號（或姓名）*
+                  </label>
                   <input
                     type="text"
                     autoFocus
                     required
-                    list={authModal === 'member_login' ? 'member-login-list' : undefined}
-                    value={authName}
-                    onChange={(e) => setAuthName(e.target.value)}
-                    placeholder="請輸入您的姓名"
+                    value={authUsername}
+                    onChange={(e) => setAuthUsername(e.target.value)}
+                    placeholder="請輸入您的帳號"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                   />
-                  {authModal === 'member_login' && (
-                    <datalist id="member-login-list">
-                      {state.members.map((m) => (
-                        <option key={m.id} value={m.name} />
-                      ))}
-                    </datalist>
-                  )}
                 </div>
+              )}
+
+              {authModal === 'member_register' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      帳號（英數字皆可，最多 10 碼）*
+                    </label>
+                    <input
+                      type="text"
+                      autoFocus
+                      required
+                      maxLength={10}
+                      value={authUsername}
+                      onChange={(e) =>
+                        setAuthUsername(e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 10))
+                      }
+                      placeholder="例：ccpk01、Ken88、09123456"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">姓名 *</label>
+                    <input
+                      type="text"
+                      required
+                      value={authName}
+                      onChange={(e) => setAuthName(e.target.value)}
+                      placeholder="請輸入您的姓名"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    />
+                  </div>
+                </>
               )}
 
               {authModal === 'member_register' && (

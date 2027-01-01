@@ -134,7 +134,7 @@ export const LeavesView: React.FC<Props> = ({
             <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 text-center">
               <p className="text-sm font-semibold text-slate-800">請先登入團員帳號即可自助請假</p>
               <p className="mt-1 text-xs text-slate-500">
-                登入自己的姓名與 4 碼數字密碼即可自助請假；若尚未註冊可直接點選註冊帳號，忘記密碼可聯繫管理者協助修改。
+                登入自己的帳號與 4 碼數字密碼即可自助請假；若尚未註冊可直接點選註冊帳號，忘記密碼可聯繫管理者協助修改。
               </p>
               <div className="mt-4 flex justify-center gap-2">
                 <button

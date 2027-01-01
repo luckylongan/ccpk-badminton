@@ -81,6 +81,7 @@ export interface PlanMetrics {
 
 export interface Member {
   id: string;
+  username?: string;
   name: string;
   planType: PlanType;
   phoneOrNote: string;
